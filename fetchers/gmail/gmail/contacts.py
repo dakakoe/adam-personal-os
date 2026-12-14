@@ -46,7 +46,11 @@ def _build_people_service(client_secrets_path: str, refresh_token: str, scopes: 
         token_uri=secrets["token_uri"],
         client_id=secrets["client_id"],
         client_secret=secrets["client_secret"],
-        scopes=list(scopes),
+        # No scopes on refresh: Google rejects a refresh that names a scope the
+        # token wasn't granted (invalid_scope -> RefreshError -> reauth_needed).
+        # Web-reconnected accounts hold gmail.modify, not gmail.readonly, so
+        # naming readonly here broke every account connected after the switch.
+        scopes=None,
     )
     return build("people", "v1", credentials=creds, cache_discovery=False)
 
