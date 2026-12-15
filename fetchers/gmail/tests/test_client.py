@@ -133,3 +133,16 @@ def test_extract_headers_picks_triage_headers_lowercased() -> None:
 
 def test_extract_headers_omits_absent() -> None:
     assert client._extract_headers([{"name": "From", "value": "a@b.com"}]) == {}
+
+
+def test_build_service_refresh_names_no_scopes(tmp_path):
+    """A refresh that names a scope the token lacks fails with invalid_scope.
+    Web-reconnected accounts hold gmail.modify, not gmail.readonly, so the
+    fetcher must refresh without naming scopes."""
+    import json as _json
+    from gmail import client as _c
+    p = tmp_path / "c.json"
+    p.write_text(_json.dumps({"web": {"client_id": "cid", "client_secret": "s"}}))
+    svc = _c.build_service(str(p), "rtok", ["https://www.googleapis.com/auth/gmail.readonly"])
+    creds = svc._http.credentials
+    assert creds.scopes is None and creds.default_scopes is None

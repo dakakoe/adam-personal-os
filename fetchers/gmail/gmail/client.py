@@ -77,7 +77,11 @@ def build_service(client_secrets_path: str, refresh_token: str, scopes: list[str
         token_uri=secrets["token_uri"],
         client_id=secrets["client_id"],
         client_secret=secrets["client_secret"],
-        scopes=list(scopes),
+        # No scopes on refresh: Google rejects a refresh that names a scope the
+        # token wasn't granted (invalid_scope -> RefreshError -> reauth_needed).
+        # Web-reconnected accounts hold gmail.modify, not gmail.readonly, so
+        # naming readonly here broke every account connected after the switch.
+        scopes=None,
     )
     # cache_discovery=False avoids a noisy WARNING about file cache and a
     # disk write inside the venv on every call.
@@ -95,7 +99,11 @@ def build_calendar_service(client_secrets_path: str, refresh_token: str, scopes:
         token_uri=secrets["token_uri"],
         client_id=secrets["client_id"],
         client_secret=secrets["client_secret"],
-        scopes=list(scopes),
+        # No scopes on refresh: Google rejects a refresh that names a scope the
+        # token wasn't granted (invalid_scope -> RefreshError -> reauth_needed).
+        # Web-reconnected accounts hold gmail.modify, not gmail.readonly, so
+        # naming readonly here broke every account connected after the switch.
+        scopes=None,
     )
     return build("calendar", "v3", credentials=creds, cache_discovery=False)
 
